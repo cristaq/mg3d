@@ -40,7 +40,16 @@ set(ASSIMP_BUILD_TESTS OFF CACHE BOOL "" FORCE)
 set(ASSIMP_BUILD_ASSIMP_TOOLS OFF CACHE BOOL "" FORCE)
 set(ASSIMP_INSTALL OFF CACHE BOOL "" FORCE)
 set(ASSIMP_NO_EXPORT ON CACHE BOOL "" FORCE)
+set(ASSIMP_NO_EXPORT ON CACHE BOOL "" FORCE)
 FetchContent_MakeAvailable(assimp)
+
+# TinyXML2 for XML parsing
+FetchContent_Declare(
+    tinyxml2
+    GIT_REPOSITORY https://github.com/leethomason/tinyxml2.git
+    GIT_TAG 9.0.0
+)
+FetchContent_MakeAvailable(tinyxml2)
 
 add_executable(MG3D 
     src/main.cpp 
@@ -50,10 +59,12 @@ add_executable(MG3D
     src/Graphics/Texture.cpp
     src/Graphics/Mesh.cpp
     src/Graphics/Model.cpp
+    src/Graphics/MeshExporter.cpp
+    src/Scene/SimpleSceneLoader.cpp
 )
 
 target_include_directories(MG3D PRIVATE src ${CMAKE_BINARY_DIR}/_deps/stb-src)
-target_link_libraries(MG3D PRIVATE glfw glad assimp)
+target_link_libraries(MG3D PRIVATE glfw glad assimp tinyxml2)
 target_compile_definitions(MG3D PRIVATE GLFW_INCLUDE_NONE)
 
 # Copy assets to build directory (Target dir)
@@ -82,4 +93,18 @@ add_custom_command(TARGET MG3D POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_directory
     ${CMAKE_SOURCE_DIR}/shaders
     ${CMAKE_BINARY_DIR}/shaders
+)
+
+# Copy scenes to build directory (Target dir)
+add_custom_command(TARGET MG3D POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+    ${CMAKE_SOURCE_DIR}/scenes
+    $<TARGET_FILE_DIR:MG3D>/scenes
+)
+
+# Copy scenes to build root (for running from build/)
+add_custom_command(TARGET MG3D POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+    ${CMAKE_SOURCE_DIR}/scenes
+    ${CMAKE_BINARY_DIR}/scenes
 )

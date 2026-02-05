@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<scene>
+    <!-- Left cube: 24 vertices from code -->
+    <object name="Cube_24Vertices">
+        <transform>
+            <position x="-2.5" y="0.0" z="0.0"/>
+            <rotation x="0.0" y="0.0" z="0.0"/>
+            <scale x="1.0" y="1.0" z="1.0"/>
+        </transform>
+        <mesh path="assets/cube.obj"/>
+        <texture path="assets/image.png"/>
+    </object>
+
+    <!-- Center cube: 8 vertices from custom mesh file -->
+    <object name="Cube_8Vertices">
+        <transform>
+            <position x="0.0" y="0.0" z="0.0"/>
+            <rotation x="0.0" y="0.0" z="0.0"/>
+            <scale x="1.0" y="1.0" z="1.0"/>
+        </transform>
+        <mesh path="assets/cube_minimal.mesh"/>
+        <texture path="assets/image.png"/>
+    </object>
+
+    <!-- Right cube: Assimp loaded model -->
+    <object name="Cube_Imported">
+        <transform>
+            <position x="2.5" y="0.0" z="0.0"/>
+            <rotation x="0.0" y="45.0" z="0.0"/>
+            <scale x="1.0" y="1.0" z="1.0"/>
+        </transform>
+        <mesh path="assets/cube.obj"/>
+        <texture path="assets/image.png"/>
+    </object>
+
+    <!-- Extra cube on top -->
+    <object name="Cube_Top">
+        <transform>
+            <position x="0.0" y="2.0" z="0.0"/>
+            <rotation x="0.0" y="0.0" z="45.0"/>
+            <scale x="0.5" y="0.5" z="0.5"/>
+        </transform>
+        <mesh path="assets/cube_minimal.mesh"/>
+        <texture path="assets/image.png"/>
+    </object>
+</scene>

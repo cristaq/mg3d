@@ -31,17 +31,42 @@ struct Mat4 {
     return res;
   }
 
-  // Rotation around Z axis, angle in degrees
+  // Rotation around X axis (pitch), angle in radians
+  static Mat4 RotateX(float angle) {
+    Mat4 res = Identity();
+    float c = std::cos(angle);
+    float s = std::sin(angle);
+
+    res.elements[5] = c;  // [1][1]
+    res.elements[6] = s;  // [1][2]
+    res.elements[9] = -s; // [2][1]
+    res.elements[10] = c; // [2][2]
+    return res;
+  }
+
+  // Rotation around Y axis (yaw), angle in radians
+  static Mat4 RotateY(float angle) {
+    Mat4 res = Identity();
+    float c = std::cos(angle);
+    float s = std::sin(angle);
+
+    res.elements[0] = c;  // [0][0]
+    res.elements[2] = -s; // [0][2]
+    res.elements[8] = s;  // [2][0]
+    res.elements[10] = c; // [2][2]
+    return res;
+  }
+
+  // Rotation around Z axis (roll), angle in radians
   static Mat4 RotateZ(float angle) {
     Mat4 res = Identity();
-    float r = angle * (M_PI / 180.0f);
-    float c = std::cos(r);
-    float s = std::sin(r);
+    float c = std::cos(angle);
+    float s = std::sin(angle);
 
-    res.elements[0] = c;
-    res.elements[1] = -s;
-    res.elements[4] = s;
-    res.elements[5] = c;
+    res.elements[0] = c;  // [0][0]
+    res.elements[1] = -s; // [0][1]
+    res.elements[4] = s;  // [1][0]
+    res.elements[5] = c;  // [1][1]
     return res;
   }
 

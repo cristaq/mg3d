@@ -1,10 +1,12 @@
 #include "Core/Window.h"
 #include "Graphics/Camera.h"
 #include "Graphics/Mesh.h"
+#include "Graphics/MeshExporter.h"
 #include "Graphics/Model.h"
 #include "Graphics/Shader.h"
 #include "Graphics/Texture.h"
 #include "Math/Math.h"
+#include "Scene/SimpleSceneLoader.h"
 #include <GLFW/glfw3.h>
 #include <glad/glad.h>
 #include <iostream>
@@ -35,115 +37,93 @@ int main() {
   // Load Phong lighting shaders
   Shader shader("shaders/phong.vert", "shaders/phong.frag");
 
-  // Create cube with INDEXED DRAWING (24 vertices, 36 indices)
-  // Vertices are SHARED between triangles!
-  std::vector<Vertex> vertices = {
-      // Front face (4 vertices)
-      {{-0.5f, -0.5f, 0.5f}, {0.0f, 0.0f, 1.0f}, {0.0f, 0.0f}}, // 0
-      {{0.5f, -0.5f, 0.5f}, {0.0f, 0.0f, 1.0f}, {1.0f, 0.0f}},  // 1
-      {{0.5f, 0.5f, 0.5f}, {0.0f, 0.0f, 1.0f}, {1.0f, 1.0f}},   // 2
-      {{-0.5f, 0.5f, 0.5f}, {0.0f, 0.0f, 1.0f}, {0.0f, 1.0f}},  // 3
-
-      // Back face (4 vertices)
-      {{-0.5f, -0.5f, -0.5f}, {0.0f, 0.0f, -1.0f}, {1.0f, 0.0f}}, // 4
-      {{-0.5f, 0.5f, -0.5f}, {0.0f, 0.0f, -1.0f}, {1.0f, 1.0f}},  // 5
-      {{0.5f, 0.5f, -0.5f}, {0.0f, 0.0f, -1.0f}, {0.0f, 1.0f}},   // 6
-      {{0.5f, -0.5f, -0.5f}, {0.0f, 0.0f, -1.0f}, {0.0f, 0.0f}},  // 7
-
-      // Top face (4 vertices)
-      {{-0.5f, 0.5f, -0.5f}, {0.0f, 1.0f, 0.0f}, {0.0f, 1.0f}}, // 8
-      {{-0.5f, 0.5f, 0.5f}, {0.0f, 1.0f, 0.0f}, {0.0f, 0.0f}},  // 9
-      {{0.5f, 0.5f, 0.5f}, {0.0f, 1.0f, 0.0f}, {1.0f, 0.0f}},   // 10
-      {{0.5f, 0.5f, -0.5f}, {0.0f, 1.0f, 0.0f}, {1.0f, 1.0f}},  // 11
-
-      // Bottom face (4 vertices)
-      {{-0.5f, -0.5f, -0.5f}, {0.0f, -1.0f, 0.0f}, {0.0f, 0.0f}}, // 12
-      {{0.5f, -0.5f, -0.5f}, {0.0f, -1.0f, 0.0f}, {1.0f, 0.0f}},  // 13
-      {{0.5f, -0.5f, 0.5f}, {0.0f, -1.0f, 0.0f}, {1.0f, 1.0f}},   // 14
-      {{-0.5f, -0.5f, 0.5f}, {0.0f, -1.0f, 0.0f}, {0.0f, 1.0f}},  // 15
-
-      // Right face (4 vertices)
-      {{0.5f, -0.5f, -0.5f}, {1.0f, 0.0f, 0.0f}, {1.0f, 0.0f}}, // 16
-      {{0.5f, 0.5f, -0.5f}, {1.0f, 0.0f, 0.0f}, {1.0f, 1.0f}},  // 17
-      {{0.5f, 0.5f, 0.5f}, {1.0f, 0.0f, 0.0f}, {0.0f, 1.0f}},   // 18
-      {{0.5f, -0.5f, 0.5f}, {1.0f, 0.0f, 0.0f}, {0.0f, 0.0f}},  // 19
-
-      // Left face (4 vertices)
-      {{-0.5f, -0.5f, -0.5f}, {-1.0f, 0.0f, 0.0f}, {0.0f, 0.0f}}, // 20
-      {{-0.5f, -0.5f, 0.5f}, {-1.0f, 0.0f, 0.0f}, {1.0f, 0.0f}},  // 21
-      {{-0.5f, 0.5f, 0.5f}, {-1.0f, 0.0f, 0.0f}, {1.0f, 1.0f}},   // 22
-      {{-0.5f, 0.5f, -0.5f}, {-1.0f, 0.0f, 0.0f}, {0.0f, 1.0f}}   // 23
-  };
-
-  // INDICES: Tell OpenGL which vertices to use for each triangle
-  // Each face = 2 triangles = 6 indices
-  std::vector<unsigned int> indices = {         // Front face
-                                       0, 1, 2, // Triangle 1
-                                       2, 3, 0, // Triangle 2
-
-                                       // Back face
-                                       4, 5, 6, 6, 7, 4,
-
-                                       // Top face
-                                       8, 9, 10, 10, 11, 8,
-
-                                       // Bottom face
-                                       12, 13, 14, 14, 15, 12,
-
-                                       // Right face
-                                       16, 17, 18, 18, 19, 16,
-
-                                       // Left face
-                                       20, 21, 22, 22, 23, 20};
-
-  // Load texture from assets/image.png
-  auto imageTexture = std::make_shared<Texture>("assets/image.png");
-  std::vector<std::shared_ptr<Texture>> textures = {imageTexture};
-
-  Mesh cubeMesh(vertices, indices, textures);
-
-  // Create MINIMAL CUBE with only 8 vertices!
-  // Each vertex uses the same normal (we accept wrong lighting)
-  Vec3 sharedNormal = Vec3(1.0f, 1.0f, 1.0f).Normalize(); // Arbitrary normal
+  // === EXPORT MINIMAL CUBE FOR DEMONSTRATION ===
+  // Create 8-vertex cube and export it
+  Vec3 sharedNormal = Vec3(1.0f, 1.0f, 1.0f).Normalize();
   std::vector<Vertex> minimalVertices = {
-      {{-0.5f, -0.5f, -0.5f},
-       sharedNormal,
-       {0.0f, 0.0f}}, // 0: back-bottom-left
-      {{0.5f, -0.5f, -0.5f},
-       sharedNormal,
-       {1.0f, 0.0f}},                                    // 1: back-bottom-right
-      {{0.5f, 0.5f, -0.5f}, sharedNormal, {1.0f, 1.0f}}, // 2: back-top-right
-      {{-0.5f, 0.5f, -0.5f}, sharedNormal, {0.0f, 1.0f}}, // 3: back-top-left
-      {{-0.5f, -0.5f, 0.5f},
-       sharedNormal,
-       {0.0f, 0.0f}}, // 4: front-bottom-left
-      {{0.5f, -0.5f, 0.5f},
-       sharedNormal,
-       {1.0f, 0.0f}},                                   // 5: front-bottom-right
-      {{0.5f, 0.5f, 0.5f}, sharedNormal, {1.0f, 1.0f}}, // 6: front-top-right
-      {{-0.5f, 0.5f, 0.5f}, sharedNormal, {0.0f, 1.0f}} // 7: front-top-left
+      {{-0.5f, -0.5f, -0.5f}, sharedNormal, {0.0f, 0.0f}}, // 0
+      {{0.5f, -0.5f, -0.5f}, sharedNormal, {1.0f, 0.0f}},  // 1
+      {{0.5f, 0.5f, -0.5f}, sharedNormal, {1.0f, 1.0f}},   // 2
+      {{-0.5f, 0.5f, -0.5f}, sharedNormal, {0.0f, 1.0f}},  // 3
+      {{-0.5f, -0.5f, 0.5f}, sharedNormal, {0.0f, 0.0f}},  // 4
+      {{0.5f, -0.5f, 0.5f}, sharedNormal, {1.0f, 0.0f}},   // 5
+      {{0.5f, 0.5f, 0.5f}, sharedNormal, {1.0f, 1.0f}},    // 6
+      {{-0.5f, 0.5f, 0.5f}, sharedNormal, {0.0f, 1.0f}}    // 7
   };
 
-  // Indices reference the 8 vertices to form 12 triangles
-  std::vector<unsigned int> minimalIndices = {// Front face
-                                              4, 5, 6, 6, 7, 4,
-                                              // Back face
-                                              1, 0, 3, 3, 2, 1,
-                                              // Top face
-                                              7, 6, 2, 2, 3, 7,
-                                              // Bottom face
-                                              0, 1, 5, 5, 4, 0,
-                                              // Right face
-                                              5, 1, 2, 2, 6, 5,
-                                              // Left face
-                                              0, 4, 7, 7, 3, 0};
+  std::vector<unsigned int> minimalIndices = {
+      4, 5, 6, 6, 7, 4, // Front
+      1, 0, 3, 3, 2, 1, // Back
+      7, 6, 2, 2, 3, 7, // Top
+      0, 1, 5, 5, 4, 0, // Bottom
+      5, 1, 2, 2, 6, 5, // Right
+      0, 4, 7, 7, 3, 0  // Left
+  };
 
-  Mesh minimalCubeMesh(minimalVertices, minimalIndices, textures);
+  // Export the 8-vertex cube to a file (do this once)
+  MeshExporter::ExportToFile("assets/cube_minimal.mesh", minimalVertices,
+                             minimalIndices);
 
-  // Load imported model from OBJ file
-  std::cout << "Loading model..." << std::endl;
-  Model importedModel("assets/cube.obj");
-  std::cout << "Model loaded successfully!" << std::endl;
+  // === LOAD SCENE FROM XML ===
+  std::cout << "\n=== Loading Scene ===" << std::endl;
+  std::vector<SceneObject> sceneObjects =
+      SimpleSceneLoader::LoadFromFile("scenes/test_scene.xml");
+
+  // Create mesh/texture storage for loaded objects
+  struct LoadedObject {
+    std::string name;
+    std::shared_ptr<Mesh> mesh;   // For .mesh files
+    std::shared_ptr<Model> model; // For .obj files
+    std::shared_ptr<Texture> texture;
+    Mat4 transform;
+  };
+
+  std::vector<LoadedObject> loadedObjects;
+
+  // Load meshes and textures for each scene object
+  for (const auto &sceneObj : sceneObjects) {
+    LoadedObject obj;
+    obj.name = sceneObj.name;
+
+    // Build transform matrix
+    Mat4 translation = Mat4::Translate(sceneObj.position);
+    Mat4 rotationX = Mat4::RotateX(sceneObj.rotation.x * 3.14159f / 180.0f);
+    Mat4 rotationY = Mat4::RotateY(sceneObj.rotation.y * 3.14159f / 180.0f);
+    Mat4 rotationZ = Mat4::RotateZ(sceneObj.rotation.z * 3.14159f / 180.0f);
+    Mat4 scale = Mat4::Scale(sceneObj.scale);
+    obj.transform = translation * rotationY * rotationX * rotationZ * scale;
+
+    // Load texture
+    if (!sceneObj.texturePath.empty()) {
+      obj.texture = std::make_shared<Texture>(sceneObj.texturePath);
+    }
+
+    // Load mesh based on file extension
+    size_t dotPos = sceneObj.meshPath.find_last_of('.');
+    std::string ext =
+        (dotPos != std::string::npos) ? sceneObj.meshPath.substr(dotPos) : "";
+
+    if (ext == ".mesh") {
+      // Load custom .mesh format
+      std::vector<Vertex> vertices;
+      std::vector<unsigned int> indices;
+      if (MeshExporter::ImportFromFile(sceneObj.meshPath, vertices, indices)) {
+        std::vector<std::shared_ptr<Texture>> meshTextures;
+        if (obj.texture) {
+          meshTextures.push_back(obj.texture);
+        }
+        obj.mesh = std::make_shared<Mesh>(vertices, indices, meshTextures);
+      }
+    } else if (ext == ".obj") {
+      // Load OBJ with Assimp
+      obj.model = std::make_shared<Model>(sceneObj.meshPath);
+    }
+
+    loadedObjects.push_back(obj);
+    std::cout << "  Loaded: " << obj.name << std::endl;
+  }
+
+  std::cout << "=== Scene Loaded! ===" << std::endl << std::endl;
 
   // Setup lighting uniforms
   shader.Bind();
@@ -197,20 +177,16 @@ int main() {
     shader.SetUniform3f("viewPos", camera.Position.x, camera.Position.y,
                         camera.Position.z);
 
-    // Draw MANUAL CUBE (left, 24 vertices - correct normals per face)
-    Mat4 manualCubeModel = Mat4::Translate(Vec3(-2.5f, 0.0f, 0.0f));
-    glUniformMatrix4fv(modelLoc, 1, GL_TRUE, manualCubeModel.elements);
-    cubeMesh.Draw(shader);
+    // Draw all loaded scene objects
+    for (const auto &obj : loadedObjects) {
+      glUniformMatrix4fv(modelLoc, 1, GL_TRUE, obj.transform.elements);
 
-    // Draw MINIMAL CUBE (center, ONLY 8 vertices! - shared normals)
-    Mat4 minimalCubeModel = Mat4::Identity(); // Center (0, 0, 0)
-    glUniformMatrix4fv(modelLoc, 1, GL_TRUE, minimalCubeModel.elements);
-    minimalCubeMesh.Draw(shader);
-
-    // Draw IMPORTED MODEL (right, loaded from OBJ file)
-    Mat4 importedCubeModel = Mat4::Translate(Vec3(2.5f, 0.0f, 0.0f));
-    glUniformMatrix4fv(modelLoc, 1, GL_TRUE, importedCubeModel.elements);
-    importedModel.Draw(shader);
+      if (obj.mesh) {
+        obj.mesh->Draw(shader);
+      } else if (obj.model) {
+        obj.model->Draw(shader);
+      }
+    }
 
     window.Update();
   }
