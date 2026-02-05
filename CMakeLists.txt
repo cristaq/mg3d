@@ -1,0 +1,85 @@
+cmake_minimum_required(VERSION 3.16)
+project(MG3D VERSION 0.1.0 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
+include(FetchContent)
+
+FetchContent_Declare(
+    glfw
+    GIT_REPOSITORY https://github.com/glfw/glfw.git
+    GIT_TAG        3.4
+)
+FetchContent_MakeAvailable(glfw)
+
+FetchContent_Declare(
+    glad
+    GIT_REPOSITORY https://github.com/libigl/libigl-glad.git
+    GIT_TAG        09b4969c56779f7ddf8e6176ec1873184aec890f
+)
+FetchContent_MakeAvailable(glad)
+
+FetchContent_Declare(
+    stb
+    GIT_REPOSITORY https://github.com/nothings/stb.git
+    GIT_TAG        master
+)
+FetchContent_MakeAvailable(stb)
+message(STATUS "STB DIR: ${stb_SOURCE_DIR}")
+
+# Assimp for model loading
+FetchContent_Declare(
+    assimp
+    GIT_REPOSITORY https://github.com/assimp/assimp.git
+    GIT_TAG        v5.4.3
+)
+# Disable Assimp's extra features we don't need
+set(ASSIMP_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+set(ASSIMP_BUILD_ASSIMP_TOOLS OFF CACHE BOOL "" FORCE)
+set(ASSIMP_INSTALL OFF CACHE BOOL "" FORCE)
+set(ASSIMP_NO_EXPORT ON CACHE BOOL "" FORCE)
+FetchContent_MakeAvailable(assimp)
+
+add_executable(MG3D 
+    src/main.cpp 
+    src/Core/Window.cpp
+    src/Graphics/Shader.cpp
+    src/Graphics/Camera.cpp
+    src/Graphics/Texture.cpp
+    src/Graphics/Mesh.cpp
+    src/Graphics/Model.cpp
+)
+
+target_include_directories(MG3D PRIVATE src ${CMAKE_BINARY_DIR}/_deps/stb-src)
+target_link_libraries(MG3D PRIVATE glfw glad assimp)
+target_compile_definitions(MG3D PRIVATE GLFW_INCLUDE_NONE)
+
+# Copy assets to build directory (Target dir)
+add_custom_command(TARGET MG3D POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+    ${CMAKE_SOURCE_DIR}/assets
+    $<TARGET_FILE_DIR:MG3D>/assets
+)
+
+# Copy assets to build root (for running from build/)
+add_custom_command(TARGET MG3D POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+    ${CMAKE_SOURCE_DIR}/assets
+    ${CMAKE_BINARY_DIR}/assets
+)
+
+# Copy shaders to build directory (Target dir)
+add_custom_command(TARGET MG3D POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+    ${CMAKE_SOURCE_DIR}/shaders
+    $<TARGET_FILE_DIR:MG3D>/shaders
+)
+
+# Copy shaders to build root (for running from build/)
+add_custom_command(TARGET MG3D POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+    ${CMAKE_SOURCE_DIR}/shaders
+    ${CMAKE_BINARY_DIR}/shaders
+)
