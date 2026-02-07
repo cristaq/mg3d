@@ -61,6 +61,8 @@ add_executable(MG3D
     src/Graphics/Model.cpp
     src/Graphics/MeshExporter.cpp
     src/Scene/SimpleSceneLoader.cpp
+    src/Scene/SceneNode.cpp
+    src/Scene/SceneLoader.cpp
 )
 
 target_include_directories(MG3D PRIVATE src ${CMAKE_BINARY_DIR}/_deps/stb-src)

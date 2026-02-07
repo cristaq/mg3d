@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<scene>
+    <!-- Parent: Robot body -->
+    <object name="Robot">
+        <transform>
+            <position x="0.0" y="0.0" z="0.0"/>
+            <rotation x="0.0" y="45.0" z="0.0"/>
+            <scale x="1.0" y="1.0" z="1.0"/>
+        </transform>
+        <mesh path="assets/cube.obj"/>
+        <texture path="assets/image.png"/>
+        
+        <!-- Children of Robot -->
+        <children>
+            <!-- Left Arm -->
+            <object name="LeftArm">
+                <transform>
+                    <position x="-1.5" y="0.5" z="0.0"/>
+                    <rotation x="0.0" y="0.0" z="-30.0"/>
+                    <scale x="0.3" y="1.0" z="0.3"/>
+                </transform>
+                <mesh path="assets/cube_minimal.mesh"/>
+                <texture path="assets/image.png"/>
+                
+                <!-- Grandchild: Hand -->
+                <children>
+                    <object name="LeftHand">
+                        <transform>
+                            <position x="0.0" y="-1.2" z="0.0"/>
+                            <scale x="0.8" y="0.5" z="0.8"/>
+                        </transform>
+                        <mesh path="assets/cube_minimal.mesh"/>
+                        <texture path="assets/image.png"/>
+                    </object>
+                </children>
+            </object>
+            
+            <!-- Right Arm -->
+            <object name="RightArm">
+                <transform>
+                    <position x="1.5" y="0.5" z="0.0"/>
+                    <rotation x="0.0" y="0.0" z="30.0"/>
+                    <scale x="0.3" y="1.0" z="0.3"/>
+                </transform>
+                <mesh path="assets/cube_minimal.mesh"/>
+                <texture path="assets/image.png"/>
+            </object>
+            
+            <!-- Head -->
+            <object name="Head">
+                <transform>
+                    <position x="0.0" y="1.5" z="0.0"/>
+                    <scale x="0.8" y="0.8" z="0.8"/>
+                </transform>
+                <mesh path="assets/cube_minimal.mesh"/>
+                <texture path="assets/image.png"/>
+            </object>
+        </children>
+    </object>
+</scene>

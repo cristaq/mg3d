@@ -6,7 +6,7 @@
 #include "Graphics/Shader.h"
 #include "Graphics/Texture.h"
 #include "Math/Math.h"
-#include "Scene/SimpleSceneLoader.h"
+#include "Scene/SceneLoader.h" // Updated to hierarchical loader
 #include <GLFW/glfw3.h>
 #include <glad/glad.h>
 #include <iostream>
@@ -64,66 +64,14 @@ int main() {
   MeshExporter::ExportToFile("assets/cube_minimal.mesh", minimalVertices,
                              minimalIndices);
 
-  // === LOAD SCENE FROM XML ===
-  std::cout << "\n=== Loading Scene ===" << std::endl;
-  std::vector<SceneObject> sceneObjects =
-      SimpleSceneLoader::LoadFromFile("scenes/test_scene.xml");
+  // === LOAD HIERARCHICAL SCENE FROM XML ===
+  SceneNode *sceneRoot =
+      SceneLoader::LoadFromFile("scenes/hierarchy_example.xml");
 
-  // Create mesh/texture storage for loaded objects
-  struct LoadedObject {
-    std::string name;
-    std::shared_ptr<Mesh> mesh;   // For .mesh files
-    std::shared_ptr<Model> model; // For .obj files
-    std::shared_ptr<Texture> texture;
-    Mat4 transform;
-  };
-
-  std::vector<LoadedObject> loadedObjects;
-
-  // Load meshes and textures for each scene object
-  for (const auto &sceneObj : sceneObjects) {
-    LoadedObject obj;
-    obj.name = sceneObj.name;
-
-    // Build transform matrix
-    Mat4 translation = Mat4::Translate(sceneObj.position);
-    Mat4 rotationX = Mat4::RotateX(sceneObj.rotation.x * 3.14159f / 180.0f);
-    Mat4 rotationY = Mat4::RotateY(sceneObj.rotation.y * 3.14159f / 180.0f);
-    Mat4 rotationZ = Mat4::RotateZ(sceneObj.rotation.z * 3.14159f / 180.0f);
-    Mat4 scale = Mat4::Scale(sceneObj.scale);
-    obj.transform = translation * rotationY * rotationX * rotationZ * scale;
-
-    // Load texture
-    if (!sceneObj.texturePath.empty()) {
-      obj.texture = std::make_shared<Texture>(sceneObj.texturePath);
-    }
-
-    // Load mesh based on file extension
-    size_t dotPos = sceneObj.meshPath.find_last_of('.');
-    std::string ext =
-        (dotPos != std::string::npos) ? sceneObj.meshPath.substr(dotPos) : "";
-
-    if (ext == ".mesh") {
-      // Load custom .mesh format
-      std::vector<Vertex> vertices;
-      std::vector<unsigned int> indices;
-      if (MeshExporter::ImportFromFile(sceneObj.meshPath, vertices, indices)) {
-        std::vector<std::shared_ptr<Texture>> meshTextures;
-        if (obj.texture) {
-          meshTextures.push_back(obj.texture);
-        }
-        obj.mesh = std::make_shared<Mesh>(vertices, indices, meshTextures);
-      }
-    } else if (ext == ".obj") {
-      // Load OBJ with Assimp
-      obj.model = std::make_shared<Model>(sceneObj.meshPath);
-    }
-
-    loadedObjects.push_back(obj);
-    std::cout << "  Loaded: " << obj.name << std::endl;
+  if (!sceneRoot) {
+    std::cerr << "Failed to load scene!" << std::endl;
+    return -1;
   }
-
-  std::cout << "=== Scene Loaded! ===" << std::endl << std::endl;
 
   // Setup lighting uniforms
   shader.Bind();
@@ -177,16 +125,8 @@ int main() {
     shader.SetUniform3f("viewPos", camera.Position.x, camera.Position.y,
                         camera.Position.z);
 
-    // Draw all loaded scene objects
-    for (const auto &obj : loadedObjects) {
-      glUniformMatrix4fv(modelLoc, 1, GL_TRUE, obj.transform.elements);
-
-      if (obj.mesh) {
-        obj.mesh->Draw(shader);
-      } else if (obj.model) {
-        obj.model->Draw(shader);
-      }
-    }
+    // Draw hierarchical scene (recursive!)
+    sceneRoot->Draw(shader);
 
     window.Update();
   }
