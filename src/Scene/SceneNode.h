@@ -10,7 +10,6 @@
 #include <string>
 #include <vector>
 
-
 class SceneNode {
 public:
   std::string name;
@@ -31,6 +30,9 @@ public:
   std::shared_ptr<Model> model;
   std::shared_ptr<Texture> texture;
 
+  // Bounding volume for culling
+  float boundingRadius;
+
   // Constructor
   SceneNode();
   ~SceneNode();
@@ -42,6 +44,11 @@ public:
   Mat4 GetLocalTransform() const;
   Mat4 GetWorldTransform() const;
 
-  // Recursive drawing
-  void Draw(Shader &shader, const Mat4 &parentTransform = Mat4::Identity());
+  // Bounding volume helpers
+  Vec3 GetWorldCenter() const;
+  float GetWorldRadius() const;
+
+  // Recursive drawing with optional frustum culling
+  void Draw(Shader &shader, const Mat4 &parentTransform = Mat4::Identity(),
+            const class Frustum *frustum = nullptr);
 };

@@ -1,5 +1,6 @@
 #include "Core/Window.h"
 #include "Graphics/Camera.h"
+#include "Graphics/Frustum.h" // Frustum culling
 #include "Graphics/Mesh.h"
 #include "Graphics/MeshExporter.h"
 #include "Graphics/Model.h"
@@ -106,9 +107,15 @@ int main() {
 
     // Setup transformation matrices
     Mat4 projection = Mat4::Perspective(
-        camera.Zoom, (float)window.GetWidth() / (float)window.GetHeight(), 0.1f,
+        45.0f, (float)window.GetWidth() / (float)window.GetHeight(), 0.1f,
         100.0f);
     Mat4 view = camera.GetViewMatrix();
+    Mat4 viewProjection = projection * view;
+
+    // Extract frustum for culling
+    Frustum frustum;
+    frustum.ExtractFromMatrix(viewProjection);
+
     Mat4 modelMatrix = Mat4::Identity();
 
     // Set up shader and matrices
@@ -125,8 +132,8 @@ int main() {
     shader.SetUniform3f("viewPos", camera.Position.x, camera.Position.y,
                         camera.Position.z);
 
-    // Draw hierarchical scene (recursive!)
-    sceneRoot->Draw(shader);
+    // Draw hierarchical scene with frustum culling!
+    sceneRoot->Draw(shader, Mat4::Identity(), &frustum);
 
     window.Update();
   }

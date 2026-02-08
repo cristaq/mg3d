@@ -127,9 +127,23 @@ void SceneLoader::LoadResources(SceneNode *node) {
           meshTextures.push_back(node->texture);
         }
         node->mesh = std::make_shared<Mesh>(vertices, indices, meshTextures);
+
+        // Calculate bounding radius from vertices
+        float maxDist = 0.0f;
+        for (const Vertex &v : vertices) {
+          float dist = v.Position.Length();
+          if (dist > maxDist)
+            maxDist = dist;
+        }
+        node->boundingRadius = maxDist;
       }
     } else if (ext == ".obj") {
       node->model = std::make_shared<Model>(node->meshPath);
+      // Simplified bounding radius for models
+      node->boundingRadius = 1.5f;
     }
+  } else {
+    // No mesh - use small default radius
+    node->boundingRadius = 0.5f;
   }
 }
