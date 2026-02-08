@@ -51,6 +51,24 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(tinyxml2)
 
+# Dear ImGui for UI
+FetchContent_Declare(
+    imgui
+    GIT_REPOSITORY https://github.com/ocornut/imgui.git
+    GIT_TAG v1.90.1
+)
+FetchContent_MakeAvailable(imgui)
+
+# ImGui sources
+set(IMGUI_SOURCES
+    ${imgui_SOURCE_DIR}/imgui.cpp
+    ${imgui_SOURCE_DIR}/imgui_draw.cpp
+    ${imgui_SOURCE_DIR}/imgui_tables.cpp
+    ${imgui_SOURCE_DIR}/imgui_widgets.cpp
+    ${imgui_SOURCE_DIR}/backends/imgui_impl_glfw.cpp
+    ${imgui_SOURCE_DIR}/backends/imgui_impl_opengl3.cpp
+)
+
 add_executable(MG3D 
     src/main.cpp 
     src/Core/Window.cpp
@@ -64,9 +82,15 @@ add_executable(MG3D
     src/Scene/SimpleSceneLoader.cpp
     src/Scene/SceneNode.cpp
     src/Scene/SceneLoader.cpp
+    ${IMGUI_SOURCES}
 )
 
-target_include_directories(MG3D PRIVATE src ${CMAKE_BINARY_DIR}/_deps/stb-src)
+target_include_directories(MG3D PRIVATE 
+    src 
+    ${CMAKE_BINARY_DIR}/_deps/stb-src
+    ${imgui_SOURCE_DIR}
+    ${imgui_SOURCE_DIR}/backends
+)
 target_link_libraries(MG3D PRIVATE glfw glad assimp tinyxml2)
 target_compile_definitions(MG3D PRIVATE GLFW_INCLUDE_NONE)
 

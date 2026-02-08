@@ -10,6 +10,9 @@
 #include "Scene/SceneLoader.h" // Updated to hierarchical loader
 #include <GLFW/glfw3.h>
 #include <glad/glad.h>
+#include <imgui.h>
+#include <imgui_impl_glfw.h>
+#include <imgui_impl_opengl3.h>
 #include <iostream>
 #include <memory>
 #include <vector>
@@ -21,6 +24,9 @@ float lastY = 300.0f;
 bool firstMouse = true;
 float deltaTime = 0.0f;
 float lastFrame = 0.0f;
+
+// UI Mode Toggle
+bool uiMode = false; // false = camera control, true = UI interaction
 
 // Callbacks
 void processInput(GLFWwindow *window);
@@ -90,6 +96,16 @@ int main() {
   shader.SetUniform3f("material.specular", 0.5f, 0.5f, 0.5f); // Specular color
   shader.SetUniform1f("material.shininess", 32.0f);           // Shininess
 
+  // === INITIALIZE IMGUI ===
+  IMGUI_CHECKVERSION();
+  ImGui::CreateContext();
+  ImGuiIO &io = ImGui::GetIO();
+  ImGui::StyleColorsDark();
+
+  // Setup ImGui backends
+  ImGui_ImplGlfw_InitForOpenGL(window.GetNativeWindow(), true);
+  ImGui_ImplOpenGL3_Init("#version 330");
+
   glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
   glEnable(GL_DEPTH_TEST);
 
@@ -135,8 +151,32 @@ int main() {
     // Draw hierarchical scene with frustum culling!
     sceneRoot->Draw(shader, Mat4::Identity(), &frustum);
 
+    // === RENDER IMGUI ===
+    ImGui_ImplOpenGL3_NewFrame();
+    ImGui_ImplGlfw_NewFrame();
+    ImGui::NewFrame();
+
+    // Simple UI window
+    ImGui::Begin("Controls");
+    ImGui::Text("FPS: %.1f", ImGui::GetIO().Framerate);
+    ImGui::Text("Camera: (%.1f, %.1f, %.1f)", camera.Position.x,
+                camera.Position.y, camera.Position.z);
+    if (ImGui::Button("Reset Camera")) {
+      camera = Camera(Vec3(0, 2, 5));
+    }
+    ImGui::End();
+
+    // Render ImGui
+    ImGui::Render();
+    ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
+
     window.Update();
   }
+
+  // Cleanup ImGui
+  ImGui_ImplOpenGL3_Shutdown();
+  ImGui_ImplGlfw_Shutdown();
+  ImGui::DestroyContext();
 
   return 0;
 }
@@ -145,28 +185,55 @@ void processInput(GLFWwindow *window) {
   if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS)
     glfwSetWindowShouldClose(window, true);
 
-  // Movement
-  if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS)
-    camera.ProcessKeyboard(FORWARD, deltaTime);
-  if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS)
-    camera.ProcessKeyboard(BACKWARD, deltaTime);
-  if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS)
-    camera.ProcessKeyboard(LEFT, deltaTime);
-  if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS)
-    camera.ProcessKeyboard(RIGHT, deltaTime);
-  if (glfwGetKey(window, GLFW_KEY_Q) == GLFW_PRESS)
-    camera.ProcessKeyboard(DOWN, deltaTime);
-  if (glfwGetKey(window, GLFW_KEY_E) == GLFW_PRESS)
-    camera.ProcessKeyboard(UP, deltaTime);
+  // Toggle UI mode with Backspace
+  static bool backspacePressed = false;
+  if (glfwGetKey(window, GLFW_KEY_BACKSPACE) == GLFW_PRESS &&
+      !backspacePressed) {
+    uiMode = !uiMode;
+    backspacePressed = true;
 
-  // Speed control
-  if (glfwGetKey(window, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS)
-    camera.UpdateSpeed(0.1f); // Speed up
-  if (glfwGetKey(window, GLFW_KEY_LEFT_CONTROL) == GLFW_PRESS)
-    camera.UpdateSpeed(-0.1f); // Slow down
+    // Toggle cursor
+    if (uiMode) {
+      glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
+      firstMouse = true; // Reset to avoid jump
+    } else {
+      glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+      firstMouse = true;
+    }
+  }
+  if (glfwGetKey(window, GLFW_KEY_BACKSPACE) == GLFW_RELEASE) {
+    backspacePressed = false;
+  }
+
+  // Camera controls only when NOT in UI mode
+  if (!uiMode) {
+    // Movement
+    if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS)
+      camera.ProcessKeyboard(FORWARD, deltaTime);
+    if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS)
+      camera.ProcessKeyboard(BACKWARD, deltaTime);
+    if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS)
+      camera.ProcessKeyboard(LEFT, deltaTime);
+    if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS)
+      camera.ProcessKeyboard(RIGHT, deltaTime);
+    if (glfwGetKey(window, GLFW_KEY_Q) == GLFW_PRESS)
+      camera.ProcessKeyboard(DOWN, deltaTime);
+    if (glfwGetKey(window, GLFW_KEY_E) == GLFW_PRESS)
+      camera.ProcessKeyboard(UP, deltaTime);
+
+    // Speed control
+    if (glfwGetKey(window, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS)
+      camera.UpdateSpeed(0.1f); // Speed up
+    if (glfwGetKey(window, GLFW_KEY_LEFT_CONTROL) == GLFW_PRESS)
+      camera.UpdateSpeed(-0.1f); // Slow down
+  }
 }
 
 void mouse_callback(GLFWwindow *window, double xposIn, double yposIn) {
+  // Only process mouse movement when NOT in UI mode
+  if (uiMode)
+    return;
+
   float xpos = static_cast<float>(xposIn);
   float ypos = static_cast<float>(yposIn);
 
