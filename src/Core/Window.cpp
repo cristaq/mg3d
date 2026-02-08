@@ -27,8 +27,6 @@ Window::Window(int width, int height, const std::string &title)
     std::cerr << "Failed to initialize GLAD" << std::endl;
     return;
   }
-
-  std::cout << "OpenGL Version: " << glGetString(GL_VERSION) << std::endl;
 }
 
 Window::~Window() {

@@ -9,7 +9,6 @@ const float YAW = -90.0f;
 const float PITCH = 0.0f;
 const float SPEED = 2.5f;
 const float SENSITIVITY = 0.1f;
-const float ZOOM = 45.0f;
 
 class Camera {
 public:
@@ -27,7 +26,6 @@ public:
   // Camera options
   float MovementSpeed;
   float MouseSensitivity;
-  float Zoom;
 
   // Rotation limits
   float LimitUp;
@@ -47,14 +45,6 @@ public:
   // Processes input received from mouse movement
   void ProcessMouseMovement(float xoffset, float yoffset,
                             bool constrainPitch = true);
-
-  // Processes input received from a mouse scroll-wheel event
-  void ProcessMouseScroll(float yoffset);
-
-  // Rotate camera around specific axes
-  void RotateOX(float deltaAngle);
-  void RotateOY(float deltaAngle);
-  void RotateOZ(float deltaAngle);
 
   // Update camera speed
   void UpdateSpeed(float offset);

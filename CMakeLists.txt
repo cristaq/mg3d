@@ -72,6 +72,7 @@ set(IMGUI_SOURCES
 add_executable(MG3D 
     src/main.cpp 
     src/Core/Window.cpp
+    src/Core/Input.cpp
     src/Graphics/Shader.cpp
     src/Graphics/Camera.cpp
     src/Graphics/Texture.cpp

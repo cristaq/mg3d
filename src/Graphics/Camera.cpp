@@ -1,25 +1,19 @@
 #include "Camera.h"
+#include "Math/Vec3.h"
 #include <algorithm>
 #include <cmath>
 
 Camera::Camera(Vec3 position, Vec3 up, float yaw, float pitch)
     : Front(Vec3(0.0f, 0.0f, -1.0f)), MovementSpeed(SPEED),
-      MouseSensitivity(SENSITIVITY), Zoom(ZOOM), LimitUp(89.0f),
-      LimitDown(-89.0f) {
+      MouseSensitivity(SENSITIVITY), LimitUp(89.0f), LimitDown(-89.0f) {
   Position = position;
-  WorldUp = up;
+  WorldUp = Vec3(0.0f, 1.0f, 0.0f);
   Yaw = yaw;
   Pitch = pitch;
   updateCameraVectors();
 }
 
 Mat4 Camera::GetViewMatrix() {
-  // Debug: Uncomment to see camera vectors
-  // std::cout << "Front: (" << Front.x << ", " << Front.y << ", " << Front.z <<
-  // ")" << std::endl; std::cout << "Up: (" << Up.x << ", " << Up.y << ", " <<
-  // Up.z << ")" << std::endl; std::cout << "Right: (" << Right.x << ", " <<
-  // Right.y << ", " << Right.z << ")" << std::endl;
-  // Use WorldUp to prevent roll/tilt effect
   return Mat4::LookAt(Position, Position + Front, WorldUp);
 }
 
@@ -52,27 +46,6 @@ void Camera::ProcessMouseMovement(float xoffset, float yoffset,
   }
 
   updateCameraVectors();
-}
-
-void Camera::ProcessMouseScroll(float yoffset) {
-  Zoom -= yoffset;
-  Zoom = std::clamp(Zoom, 1.0f, 90.0f);
-}
-
-void Camera::RotateOX(float deltaAngle) {
-  Pitch += deltaAngle;
-  Pitch = std::clamp(Pitch, LimitDown, LimitUp);
-  updateCameraVectors();
-}
-
-void Camera::RotateOY(float deltaAngle) {
-  Yaw += deltaAngle;
-  updateCameraVectors();
-}
-
-void Camera::RotateOZ(float deltaAngle) {
-  // Roll rotation - not typically used in FPS cameras
-  // Could be implemented for flight simulators
 }
 
 void Camera::UpdateSpeed(float offset) {
