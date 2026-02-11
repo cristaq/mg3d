@@ -78,7 +78,7 @@ add_executable(MG3D
     src/Graphics/Texture.cpp
     src/Graphics/Mesh.cpp
     src/Graphics/Model.cpp
-    src/Graphics/MeshExporter.cpp
+    src/Graphics/Material.cpp
     src/Graphics/Frustum.cpp
     src/Scene/SimpleSceneLoader.cpp
     src/Scene/SceneNode.cpp

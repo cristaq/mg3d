@@ -15,9 +15,11 @@ struct aiMaterial;
 class Model {
 public:
   Model(const std::string &path);
+  float GetBoundingRadius() const { return boundingRadius; }
   void Draw(Shader &shader);
 
 private:
+  float boundingRadius = 0.0f;
   // Model Data
   std::vector<Mesh> meshes;
   std::string directory;

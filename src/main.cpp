@@ -3,7 +3,6 @@
 #include "Graphics/Camera.h"
 #include "Graphics/Frustum.h" // Frustum culling
 #include "Graphics/Mesh.h"
-#include "Graphics/MeshExporter.h"
 #include "Graphics/Model.h"
 #include "Graphics/Shader.h"
 #include "Graphics/Texture.h"
@@ -18,9 +17,8 @@
 #include <memory>
 #include <vector>
 
-// Global Camera and Input Variables (definitions)
-Camera camera(Vec3(0.0f, 0.0f, 10.0f)); // Moved back from 3 to 10 units
-float lastX = 400.0f;                   // Center of screen
+Camera camera(Vec3(0.0f, 0.0f, 10.0f));
+float lastX = 400.0f; // Center of screen
 float lastY = 300.0f;
 bool firstMouse = true;
 float deltaTime = 0.0f;
@@ -30,41 +28,11 @@ bool uiMode = false; // false = camera control, true = UI interaction
 int main() {
   Window window(800, 600, "MG3D Graphics Engine");
 
-  // Setup Input Callbacks
   glfwSetCursorPosCallback(window.GetNativeWindow(), mouse_callback);
   glfwSetInputMode(window.GetNativeWindow(), GLFW_CURSOR, GLFW_CURSOR_DISABLED);
 
-  // Load Phong lighting shaders
   Shader shader("shaders/phong.vert", "shaders/phong.frag");
 
-  // === EXPORT MINIMAL CUBE FOR DEMONSTRATION ===
-  // Create 8-vertex cube and export it
-  Vec3 sharedNormal = Vec3(1.0f, 1.0f, 1.0f).Normalize();
-  std::vector<Vertex> minimalVertices = {
-      {{-0.5f, -0.5f, -0.5f}, sharedNormal, {0.0f, 0.0f}}, // 0
-      {{0.5f, -0.5f, -0.5f}, sharedNormal, {1.0f, 0.0f}},  // 1
-      {{0.5f, 0.5f, -0.5f}, sharedNormal, {1.0f, 1.0f}},   // 2
-      {{-0.5f, 0.5f, -0.5f}, sharedNormal, {0.0f, 1.0f}},  // 3
-      {{-0.5f, -0.5f, 0.5f}, sharedNormal, {0.0f, 0.0f}},  // 4
-      {{0.5f, -0.5f, 0.5f}, sharedNormal, {1.0f, 0.0f}},   // 5
-      {{0.5f, 0.5f, 0.5f}, sharedNormal, {1.0f, 1.0f}},    // 6
-      {{-0.5f, 0.5f, 0.5f}, sharedNormal, {0.0f, 1.0f}}    // 7
-  };
-
-  std::vector<unsigned int> minimalIndices = {
-      4, 5, 6, 6, 7, 4, // Front
-      1, 0, 3, 3, 2, 1, // Back
-      7, 6, 2, 2, 3, 7, // Top
-      0, 1, 5, 5, 4, 0, // Bottom
-      5, 1, 2, 2, 6, 5, // Right
-      0, 4, 7, 7, 3, 0  // Left
-  };
-
-  // Export the 8-vertex cube to a file (do this once)
-  MeshExporter::ExportToFile("assets/cube_minimal.mesh", minimalVertices,
-                             minimalIndices);
-
-  // === LOAD HIERARCHICAL SCENE FROM XML ===
   SceneNode *sceneRoot =
       SceneLoader::LoadFromFile("scenes/hierarchy_example.xml");
 
@@ -73,27 +41,19 @@ int main() {
     return -1;
   }
 
-  // Setup lighting uniforms
   shader.Bind();
 
-  // Light properties
-  // shader.SetUniform3f("light.position", 0.0f, 10.0f,
-  //                     2.0f);                              // Light position
   shader.SetUniform3f("light.position", camera.Position.x, camera.Position.y,
-                      camera.Position.z);                 // Light position
-  shader.SetUniform3f("light.ambient", 0.3f, 0.3f, 0.3f); // Ambient (dark gray)
-  shader.SetUniform3f("light.diffuse", 0.8f, 0.8f,
-                      0.8f); // Diffuse (bright white)
-  shader.SetUniform3f("light.specular", 1.0f, 1.0f,
-                      1.0f); // Specular (pure white)
+                      camera.Position.z);
+  shader.SetUniform3f("light.ambient", 0.3f, 0.3f, 0.3f);
+  shader.SetUniform3f("light.diffuse", 0.8f, 0.8f, 0.8f);
+  shader.SetUniform3f("light.specular", 1.0f, 1.0f, 1.0f);
 
-  // === INITIALIZE IMGUI ===
   IMGUI_CHECKVERSION();
   ImGui::CreateContext();
   ImGuiIO &io = ImGui::GetIO();
   ImGui::StyleColorsDark();
 
-  // Setup ImGui backends
   ImGui_ImplGlfw_InitForOpenGL(window.GetNativeWindow(), true);
   ImGui_ImplOpenGL3_Init("#version 330");
 
@@ -106,46 +66,35 @@ int main() {
     deltaTime = currentFrame - lastFrame;
     lastFrame = currentFrame;
 
-    // Input
     processInput(window.GetNativeWindow());
 
-    // Render
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-    // Setup transformation matrices
     Mat4 projection = Mat4::Perspective(
         45.0f, (float)window.GetWidth() / (float)window.GetHeight(), 0.1f,
         100.0f);
     Mat4 view = camera.GetViewMatrix();
     Mat4 viewProjection = projection * view;
 
-    // Extract frustum for culling
     Frustum frustum;
     frustum.ExtractFromMatrix(viewProjection);
 
-    // Set up shader and matrices
     shader.Bind();
     int modelLoc = shader.GetUniformLocation("model");
     int viewLoc = shader.GetUniformLocation("view");
     int projLoc = shader.GetUniformLocation("projection");
 
-    // Set view and projection (same for all objects)
     glUniformMatrix4fv(viewLoc, 1, GL_TRUE, view.elements);
     glUniformMatrix4fv(projLoc, 1, GL_TRUE, projection.elements);
-
-    // Set camera position for specular lighting
     shader.SetUniform3f("viewPos", camera.Position.x, camera.Position.y,
                         camera.Position.z);
 
-    // Draw hierarchical scene with frustum culling!
     sceneRoot->Draw(shader, Mat4::Identity(), &frustum);
 
-    // === RENDER IMGUI ===
     ImGui_ImplOpenGL3_NewFrame();
     ImGui_ImplGlfw_NewFrame();
     ImGui::NewFrame();
 
-    // Simple UI window
     ImGui::Begin("Controls");
     ImGui::Text("FPS: %.1f", ImGui::GetIO().Framerate);
     ImGui::Text("Camera: (%.1f, %.1f, %.1f)", camera.Position.x,
@@ -155,14 +104,12 @@ int main() {
     }
     ImGui::End();
 
-    // Render ImGui
     ImGui::Render();
     ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
 
     window.Update();
   }
 
-  // Cleanup ImGui
   ImGui_ImplOpenGL3_Shutdown();
   ImGui_ImplGlfw_Shutdown();
   ImGui::DestroyContext();

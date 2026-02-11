@@ -5,17 +5,15 @@ void processInput(GLFWwindow *window) {
   if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS)
     glfwSetWindowShouldClose(window, true);
 
-  // Toggle UI mode with Backspace
   static bool backspacePressed = false;
   if (glfwGetKey(window, GLFW_KEY_BACKSPACE) == GLFW_PRESS &&
       !backspacePressed) {
     uiMode = !uiMode;
     backspacePressed = true;
 
-    // Toggle cursor
     if (uiMode) {
       glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
-      firstMouse = true; // Reset to avoid jump
+      firstMouse = true;
     } else {
       glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
       firstMouse = true;
@@ -25,9 +23,7 @@ void processInput(GLFWwindow *window) {
     backspacePressed = false;
   }
 
-  // Camera controls only when NOT in UI mode
   if (!uiMode) {
-    // Movement
     if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS)
       camera.ProcessKeyboard(FORWARD, deltaTime);
     if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS)
@@ -43,14 +39,13 @@ void processInput(GLFWwindow *window) {
 
     // Speed control
     if (glfwGetKey(window, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS)
-      camera.UpdateSpeed(0.1f); // Speed up
+      camera.UpdateSpeed(0.1f);
     if (glfwGetKey(window, GLFW_KEY_LEFT_CONTROL) == GLFW_PRESS)
-      camera.UpdateSpeed(-0.1f); // Slow down
+      camera.UpdateSpeed(-0.1f);
   }
 }
 
 void mouse_callback(GLFWwindow *window, double xposIn, double yposIn) {
-  // Only process mouse movement when NOT in UI mode
   if (uiMode)
     return;
 

@@ -30,7 +30,8 @@ struct Vec3 {
                 x * other.y - y * other.x);
   }
 
-  float Length() const { return std::sqrt(x * x + y * y + z * z); }
+  float LengthSquared() const { return x * x + y * y + z * z; }
+  float Length() const { return std::sqrt(LengthSquared()); }
 
   Vec3 Normalize() const {
     float len = Length();

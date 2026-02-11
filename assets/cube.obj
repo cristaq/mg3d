@@ -1,5 +1,5 @@
 # Simple cube with UVs
-mtllib cube_rainbow.mtl
+mtllib cube.mtl
 o Cube
 
 # vertices

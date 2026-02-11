@@ -17,7 +17,7 @@ void main() {
     // Transform position to world space
     FragPos = vec3(model * vec4(aPos, 1.0));
     
-    // Transform normal to world space (use normal matrix to handle non-uniform scaling)
+    // Transform normal to world space
     Normal = mat3(transpose(inverse(model))) * aNormal;
     
     // Pass texture coordinates

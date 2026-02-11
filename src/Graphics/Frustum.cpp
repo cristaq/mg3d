@@ -1,5 +1,6 @@
 #include "Frustum.h"
 #include <cmath>
+#include <iostream>
 
 void Frustum::ExtractFromMatrix(const Mat4 &vp) {
   // Extract 6 planes from view-projection matrix
@@ -58,6 +59,7 @@ bool Frustum::ContainsSphere(const Vec3 &center, float radius) const {
 
     // If sphere is completely behind this plane, it's outside
     if (distance < -radius) {
+      std::cout << "Sphere is outside of plane " << i << std::endl;
       return false;
     }
   }

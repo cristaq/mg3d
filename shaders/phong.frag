@@ -39,20 +39,14 @@ void main() {
     // Reflection direction
     vec3 reflectDir = reflect(-lightDir, norm);
     
-    // --- AMBIENT LIGHTING ---
     vec3 ambient = light.ambient * texture(material.diffuse, TexCoords).rgb;
     
-    // --- DIFFUSE LIGHTING ---
-    // Calculate diffuse impact based on angle between normal and light
     float diff = max(dot(norm, lightDir), 0.0);
     vec3 diffuse = light.diffuse * diff * texture(material.diffuse, TexCoords).rgb;
     
-    // --- SPECULAR LIGHTING ---
-    // Calculate specular impact based on reflection
     float spec = pow(max(dot(viewDir, reflectDir), 0.0), material.shininess);
     vec3 specular = light.specular * spec * material.specular;
     
-    // --- FINAL COLOR ---
     vec3 result = ambient + diffuse + specular;
     FragColor = vec4(result, 1.0);
 }

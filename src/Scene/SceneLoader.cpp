@@ -1,5 +1,4 @@
 #include "SceneLoader.h"
-#include "Graphics/MeshExporter.h"
 #include <iostream>
 #include <tinyxml2.h>
 
@@ -80,47 +79,15 @@ SceneNode *SceneLoader::ParseNode(XMLElement *element) {
     }
   }
 
-  // Parse material
-  XMLElement *materialElement = element->FirstChildElement("material");
-  if (materialElement) {
-    node->material = std::make_shared<Material>();
-
-    // Diffuse Texture
-    const char *texturePath = materialElement->Attribute("diffuseTexture");
-    if (texturePath) {
-      node->diffuseTexturePath = texturePath;
-    }
-
-    // Diffuse Color
-    XMLElement *diffuseElement = materialElement->FirstChildElement("diffuse");
-    if (diffuseElement) {
-      diffuseElement->QueryFloatAttribute("r", &node->material->diffuseColor.x);
-      diffuseElement->QueryFloatAttribute("g", &node->material->diffuseColor.y);
-      diffuseElement->QueryFloatAttribute("b", &node->material->diffuseColor.z);
-    }
-
-    // Specular Color
-    XMLElement *specularElement =
-        materialElement->FirstChildElement("specular");
-    if (specularElement) {
-      specularElement->QueryFloatAttribute("r",
-                                           &node->material->specularColor.x);
-      specularElement->QueryFloatAttribute("g",
-                                           &node->material->specularColor.y);
-      specularElement->QueryFloatAttribute("b",
-                                           &node->material->specularColor.z);
-    }
-
-    // Shininess
-    float shininess;
-    if (materialElement->QueryFloatAttribute("shininess", &shininess) ==
-        XML_SUCCESS) {
-      node->material->shininess = shininess;
-    }
-  }
-
   // Load actual resources
-  LoadResources(node);
+  if (!node->meshPath.empty()) {
+    node->model = std::make_shared<Model>(node->meshPath);
+    // Use the actual bounding radius from the model
+    node->boundingRadius = node->model->GetBoundingRadius();
+  } else {
+    // No mesh - use small default radius
+    node->boundingRadius = 0.5f;
+  }
 
   // Parse children (RECURSIVE!)
   XMLElement *childrenElement = element->FirstChildElement("children");
@@ -134,51 +101,4 @@ SceneNode *SceneLoader::ParseNode(XMLElement *element) {
   }
 
   return node;
-}
-
-void SceneLoader::LoadResources(SceneNode *node) {
-  // Load texture if path exists
-  if (!node->diffuseTexturePath.empty()) {
-    // If material doesn't exist yet, create default
-    if (!node->material) {
-      node->material = std::make_shared<Material>();
-    }
-    node->material->diffuseTexture =
-        std::make_shared<Texture>(node->diffuseTexturePath);
-  }
-
-  // Load mesh based on extension
-  if (!node->meshPath.empty()) {
-    size_t dotPos = node->meshPath.find_last_of('.');
-    std::string ext =
-        (dotPos != std::string::npos) ? node->meshPath.substr(dotPos) : "";
-
-    if (ext == ".mesh") {
-      std::vector<Vertex> vertices;
-      std::vector<unsigned int> indices;
-      if (MeshExporter::ImportFromFile(node->meshPath, vertices, indices)) {
-        // Use the material we loaded (or created default)
-        if (!node->material) {
-          node->material = std::make_shared<Material>();
-        }
-        node->mesh = std::make_shared<Mesh>(vertices, indices, node->material);
-
-        // Calculate bounding radius from vertices
-        float maxDist = 0.0f;
-        for (const Vertex &v : vertices) {
-          float dist = v.Position.Length();
-          if (dist > maxDist)
-            maxDist = dist;
-        }
-        node->boundingRadius = maxDist;
-      }
-    } else if (ext == ".obj") {
-      node->model = std::make_shared<Model>(node->meshPath);
-      // Simplified bounding radius for models
-      node->boundingRadius = 1.5f;
-    }
-  } else {
-    // No mesh - use small default radius
-    node->boundingRadius = 0.5f;
-  }
 }

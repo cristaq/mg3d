@@ -12,44 +12,34 @@ const float SENSITIVITY = 0.1f;
 
 class Camera {
 public:
-  // Camera Attributes
   Vec3 Position;
   Vec3 Front;
   Vec3 Up;
   Vec3 Right;
   Vec3 WorldUp;
 
-  // Euler Angles
   float Yaw;
   float Pitch;
 
-  // Camera options
   float MovementSpeed;
   float MouseSensitivity;
 
-  // Rotation limits
   float LimitUp;
   float LimitDown;
 
-  // Constructor with vectors
   Camera(Vec3 position = Vec3(0.0f, 0.0f, 0.0f),
          Vec3 up = Vec3(0.0f, 1.0f, 0.0f), float yaw = YAW,
          float pitch = PITCH);
 
-  // Returns the view matrix calculated using Euler Angles and the LookAt Matrix
   Mat4 GetViewMatrix();
 
-  // Processes input received from keyboard
   void ProcessKeyboard(Camera_Movement direction, float deltaTime);
 
-  // Processes input received from mouse movement
   void ProcessMouseMovement(float xoffset, float yoffset,
                             bool constrainPitch = true);
 
-  // Update camera speed
   void UpdateSpeed(float offset);
 
 private:
-  // Calculates the front vector from the Camera's (updated) Euler Angles
   void updateCameraVectors();
 };

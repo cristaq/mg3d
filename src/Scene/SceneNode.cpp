@@ -22,7 +22,6 @@ void SceneNode::AddChild(SceneNode *child) {
 }
 
 Mat4 SceneNode::GetLocalTransform() const {
-  // Build transform from position, rotation, scale
   Mat4 translation = Mat4::Translate(position);
   Mat4 rotationX = Mat4::RotateX(rotation.x * 3.14159f / 180.0f);
   Mat4 rotationY = Mat4::RotateY(rotation.y * 3.14159f / 180.0f);
@@ -58,7 +57,7 @@ float SceneNode::GetWorldRadius() const {
   if (scale.z > maxScale)
     maxScale = scale.z;
 
-  // Recursively accumulate ALL parent scales (not just immediate parent!)
+  // Recursively accumulate ALL parent scales
   if (parent) {
     float parentMaxScale = parent->scale.x;
     if (parent->scale.y > parentMaxScale)
@@ -66,7 +65,6 @@ float SceneNode::GetWorldRadius() const {
     if (parent->scale.z > parentMaxScale)
       parentMaxScale = parent->scale.z;
 
-    // Recursively get parent's world scale (includes grandparents, etc.)
     if (parent->parent) {
       parentMaxScale *= parent->GetWorldRadius() / parent->boundingRadius;
     }
@@ -106,28 +104,19 @@ void SceneNode::Draw(Shader &shader, const Mat4 &parentTransform,
     float worldRadius = boundingRadius * maxScale;
 
     if (!frustum->ContainsSphere(worldCenter, worldRadius)) {
-      // Parent is outside frustum - skip drawing parent, but still test
-      // children!
       parentVisible = false;
     }
   }
 
-  // Draw this node only if visible
   if (parentVisible) {
-    // Set model matrix uniform
     int modelLoc = shader.GetUniformLocation("model");
     glUniformMatrix4fv(modelLoc, 1, GL_TRUE, worldTransform.elements);
 
-    // Draw this node's mesh/model
-    if (mesh) {
-      mesh->Draw(shader);
-    } else if (model) {
+    if (model) {
       model->Draw(shader);
     }
   }
 
-  // Always test children individually (they might be visible even if parent
-  // isn't!)
   for (SceneNode *child : children) {
     child->Draw(shader, worldTransform, frustum);
   }
