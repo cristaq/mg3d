@@ -80,12 +80,42 @@ SceneNode *SceneLoader::ParseNode(XMLElement *element) {
     }
   }
 
-  // Parse texture path
-  XMLElement *textureElement = element->FirstChildElement("texture");
-  if (textureElement) {
-    const char *texturePath = textureElement->Attribute("path");
+  // Parse material
+  XMLElement *materialElement = element->FirstChildElement("material");
+  if (materialElement) {
+    node->material = std::make_shared<Material>();
+
+    // Diffuse Texture
+    const char *texturePath = materialElement->Attribute("diffuseTexture");
     if (texturePath) {
-      node->texturePath = texturePath;
+      node->diffuseTexturePath = texturePath;
+    }
+
+    // Diffuse Color
+    XMLElement *diffuseElement = materialElement->FirstChildElement("diffuse");
+    if (diffuseElement) {
+      diffuseElement->QueryFloatAttribute("r", &node->material->diffuseColor.x);
+      diffuseElement->QueryFloatAttribute("g", &node->material->diffuseColor.y);
+      diffuseElement->QueryFloatAttribute("b", &node->material->diffuseColor.z);
+    }
+
+    // Specular Color
+    XMLElement *specularElement =
+        materialElement->FirstChildElement("specular");
+    if (specularElement) {
+      specularElement->QueryFloatAttribute("r",
+                                           &node->material->specularColor.x);
+      specularElement->QueryFloatAttribute("g",
+                                           &node->material->specularColor.y);
+      specularElement->QueryFloatAttribute("b",
+                                           &node->material->specularColor.z);
+    }
+
+    // Shininess
+    float shininess;
+    if (materialElement->QueryFloatAttribute("shininess", &shininess) ==
+        XML_SUCCESS) {
+      node->material->shininess = shininess;
     }
   }
 
@@ -107,9 +137,14 @@ SceneNode *SceneLoader::ParseNode(XMLElement *element) {
 }
 
 void SceneLoader::LoadResources(SceneNode *node) {
-  // Load texture
-  if (!node->texturePath.empty()) {
-    node->texture = std::make_shared<Texture>(node->texturePath);
+  // Load texture if path exists
+  if (!node->diffuseTexturePath.empty()) {
+    // If material doesn't exist yet, create default
+    if (!node->material) {
+      node->material = std::make_shared<Material>();
+    }
+    node->material->diffuseTexture =
+        std::make_shared<Texture>(node->diffuseTexturePath);
   }
 
   // Load mesh based on extension
@@ -122,11 +157,11 @@ void SceneLoader::LoadResources(SceneNode *node) {
       std::vector<Vertex> vertices;
       std::vector<unsigned int> indices;
       if (MeshExporter::ImportFromFile(node->meshPath, vertices, indices)) {
-        std::vector<std::shared_ptr<Texture>> meshTextures;
-        if (node->texture) {
-          meshTextures.push_back(node->texture);
+        // Use the material we loaded (or created default)
+        if (!node->material) {
+          node->material = std::make_shared<Material>();
         }
-        node->mesh = std::make_shared<Mesh>(vertices, indices, meshTextures);
+        node->mesh = std::make_shared<Mesh>(vertices, indices, node->material);
 
         // Calculate bounding radius from vertices
         float maxDist = 0.0f;

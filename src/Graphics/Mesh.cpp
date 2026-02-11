@@ -4,41 +4,30 @@
 #include <string>
 
 Mesh::Mesh(std::vector<Vertex> vertices, std::vector<unsigned int> indices,
-           std::vector<std::shared_ptr<Texture>> textures) {
+           std::shared_ptr<Material> material) {
   this->vertices = vertices;
   this->indices = indices;
-  this->textures = textures;
+  this->material = material;
 
   setupMesh();
 }
 
 void Mesh::Draw(Shader &shader) {
-  // Bind shader first
-  shader.Bind();
-
-  // Bind textures and set shader uniforms
-  for (unsigned int i = 0; i < textures.size(); i++) {
-    glActiveTexture(GL_TEXTURE0 + i);
-
-    // Set the shader uniform for this texture
-    std::string uniformName = "texture" + std::to_string(i + 1);
-    int texLocation = shader.GetUniformLocation(uniformName);
-    if (texLocation != -1) {
-      glUniform1i(texLocation, i);
-    }
-
-    // Bind the actual texture
-    if (textures[i]) {
-      textures[i]->Bind(i);
-    }
+  // Bind Material (textures and properties)
+  if (material) {
+    material->Bind(shader);
   }
 
-  // Draw mesh
+  // Draw Mesh
   glBindVertexArray(VAO);
   glDrawElements(GL_TRIANGLES, static_cast<unsigned int>(indices.size()),
                  GL_UNSIGNED_INT, 0);
   glBindVertexArray(0);
 
+  // Unbind Material (optional, good practice)
+  if (material) {
+    material->Unbind();
+  }
   // Reset to default texture unit
   glActiveTexture(GL_TEXTURE0);
 }

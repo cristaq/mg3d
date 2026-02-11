@@ -1,0 +1,6 @@
+# Simple cube material
+newmtl CubeMaterial
+Ka 1.0 1.0 1.0   # Ambient
+Ks 1.0 1.0 1.0   # Specular
+Ns 100.0          # Shininess
+map_Kd image.png

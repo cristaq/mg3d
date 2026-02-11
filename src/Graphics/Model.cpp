@@ -4,7 +4,6 @@
 #include <assimp/scene.h>
 #include <iostream>
 
-
 Model::Model(const std::string &path) { LoadModel(path); }
 
 void Model::Draw(Shader &shader) {
@@ -83,20 +82,44 @@ Mesh Model::ProcessMesh(aiMesh *mesh, const aiScene *scene) {
       indices.push_back(face.mIndices[j]);
   }
 
-  // Process materials/textures
+  // Process material
+  std::shared_ptr<Material> material = std::make_shared<Material>();
   if (mesh->mMaterialIndex >= 0) {
-    aiMaterial *material = scene->mMaterials[mesh->mMaterialIndex];
-
-    // For now, we'll skip texture loading from materials
-    // User can manually apply textures if needed
+    aiMaterial *aiMat = scene->mMaterials[mesh->mMaterialIndex];
+    material = LoadMaterial(aiMat);
   }
 
-  return Mesh(vertices, indices, textures);
+  return Mesh(vertices, indices, material);
 }
 
-std::vector<std::shared_ptr<Texture>>
-Model::LoadMaterialTextures(aiMaterial *mat, unsigned int type) {
-  std::vector<std::shared_ptr<Texture>> textures;
-  // Texture loading from materials can be implemented here if needed
-  return textures;
+std::shared_ptr<Material> Model::LoadMaterial(aiMaterial *mat) {
+  std::shared_ptr<Material> material = std::make_shared<Material>();
+  aiString str;
+
+  // 1. Diffuse Color
+  aiColor3D color(0.f, 0.f, 0.f);
+  if (mat->Get(AI_MATKEY_COLOR_DIFFUSE, color) == AI_SUCCESS) {
+    material->diffuseColor = Vec3(color.r, color.g, color.b);
+  }
+
+  // 2. Specular Color
+  if (mat->Get(AI_MATKEY_COLOR_SPECULAR, color) == AI_SUCCESS) {
+    material->specularColor = Vec3(color.r, color.g, color.b);
+  }
+
+  // 3. Shininess
+  float shininess;
+  if (mat->Get(AI_MATKEY_SHININESS, shininess) == AI_SUCCESS) {
+    material->shininess = shininess;
+  }
+
+  // 4. Diffuse Texture
+  if (mat->GetTextureCount(aiTextureType_DIFFUSE) > 0) {
+    mat->GetTexture(aiTextureType_DIFFUSE, 0, &str);
+    std::string filename = std::string(str.C_Str());
+    std::string fullPath = directory + "/" + filename;
+    material->diffuseTexture = std::make_shared<Texture>(fullPath);
+  }
+
+  return material;
 }

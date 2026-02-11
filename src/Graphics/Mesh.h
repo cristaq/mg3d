@@ -1,12 +1,12 @@
 #pragma once
 
+#include "../Graphics/Material.h"
 #include "../Math/Math.h"
 #include "Shader.h"
 #include "Texture.h"
 #include <memory>
 #include <string>
 #include <vector>
-
 
 struct Vertex {
   Vec3 Position;
@@ -19,10 +19,10 @@ public:
   // Mesh Data
   std::vector<Vertex> vertices;
   std::vector<unsigned int> indices;
-  std::vector<std::shared_ptr<Texture>> textures;
+  std::shared_ptr<Material> material;
 
   Mesh(std::vector<Vertex> vertices, std::vector<unsigned int> indices,
-       std::vector<std::shared_ptr<Texture>> textures);
+       std::shared_ptr<Material> material);
   void Draw(Shader &shader);
 
 private:

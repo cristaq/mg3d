@@ -25,10 +25,10 @@ public:
 
   // Rendering resources
   std::string meshPath;
-  std::string texturePath;
+  std::string diffuseTexturePath;
   std::shared_ptr<Mesh> mesh;
   std::shared_ptr<Model> model;
-  std::shared_ptr<Texture> texture;
+  std::shared_ptr<Material> material;
 
   // Bounding volume for culling
   float boundingRadius;

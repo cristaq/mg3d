@@ -26,6 +26,5 @@ private:
   void LoadModel(const std::string &path);
   void ProcessNode(aiNode *node, const aiScene *scene);
   Mesh ProcessMesh(aiMesh *mesh, const aiScene *scene);
-  std::vector<std::shared_ptr<Texture>> LoadMaterialTextures(aiMaterial *mat,
-                                                             unsigned int type);
+  std::shared_ptr<Material> LoadMaterial(aiMaterial *mat);
 };

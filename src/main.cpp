@@ -77,17 +77,15 @@ int main() {
   shader.Bind();
 
   // Light properties
-  shader.SetUniform3f("light.position", 2.0f, 4.0f, 6.0f); // Light position
+  // shader.SetUniform3f("light.position", 0.0f, 10.0f,
+  //                     2.0f);                              // Light position
+  shader.SetUniform3f("light.position", camera.Position.x, camera.Position.y,
+                      camera.Position.z);                 // Light position
   shader.SetUniform3f("light.ambient", 0.3f, 0.3f, 0.3f); // Ambient (dark gray)
   shader.SetUniform3f("light.diffuse", 0.8f, 0.8f,
                       0.8f); // Diffuse (bright white)
   shader.SetUniform3f("light.specular", 1.0f, 1.0f,
                       1.0f); // Specular (pure white)
-
-  // Material properties
-  shader.SetUniform1i("material.diffuse", 0);                 // Texture unit 0
-  shader.SetUniform3f("material.specular", 0.5f, 0.5f, 0.5f); // Specular color
-  shader.SetUniform1f("material.shininess", 32.0f);           // Shininess
 
   // === INITIALIZE IMGUI ===
   IMGUI_CHECKVERSION();
@@ -124,8 +122,6 @@ int main() {
     // Extract frustum for culling
     Frustum frustum;
     frustum.ExtractFromMatrix(viewProjection);
-
-    Mat4 modelMatrix = Mat4::Identity();
 
     // Set up shader and matrices
     shader.Bind();

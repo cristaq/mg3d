@@ -38,8 +38,8 @@ struct Mat4 {
     float s = std::sin(angle);
 
     res.elements[5] = c;  // [1][1]
-    res.elements[6] = s;  // [1][2]
-    res.elements[9] = -s; // [2][1]
+    res.elements[6] = s;  // [2][1]
+    res.elements[9] = -s; // [1][2]
     res.elements[10] = c; // [2][2]
     return res;
   }
@@ -51,8 +51,8 @@ struct Mat4 {
     float s = std::sin(angle);
 
     res.elements[0] = c;  // [0][0]
-    res.elements[2] = -s; // [0][2]
-    res.elements[8] = s;  // [2][0]
+    res.elements[2] = -s; // [2][0]
+    res.elements[8] = s;  // [0][2]
     res.elements[10] = c; // [2][2]
     return res;
   }
@@ -64,8 +64,8 @@ struct Mat4 {
     float s = std::sin(angle);
 
     res.elements[0] = c;  // [0][0]
-    res.elements[1] = -s; // [0][1]
-    res.elements[4] = s;  // [1][0]
+    res.elements[1] = -s; // [1][0]
+    res.elements[4] = s;  // [0][1]
     res.elements[5] = c;  // [1][1]
     return res;
   }

@@ -1,5 +1,6 @@
 #include "SceneNode.h"
 #include "Graphics/Frustum.h"
+#include <algorithm>
 #include <glad/glad.h>
 
 SceneNode::SceneNode()
@@ -50,20 +51,26 @@ Vec3 SceneNode::GetWorldCenter() const {
 }
 
 float SceneNode::GetWorldRadius() const {
-  // Get maximum scale component
+  // Get maximum scale component from this node
   float maxScale = scale.x;
   if (scale.y > maxScale)
     maxScale = scale.y;
   if (scale.z > maxScale)
     maxScale = scale.z;
 
-  // If has parent, accumulate parent scale
+  // Recursively accumulate ALL parent scales (not just immediate parent!)
   if (parent) {
     float parentMaxScale = parent->scale.x;
     if (parent->scale.y > parentMaxScale)
       parentMaxScale = parent->scale.y;
     if (parent->scale.z > parentMaxScale)
       parentMaxScale = parent->scale.z;
+
+    // Recursively get parent's world scale (includes grandparents, etc.)
+    if (parent->parent) {
+      parentMaxScale *= parent->GetWorldRadius() / parent->boundingRadius;
+    }
+
     maxScale *= parentMaxScale;
   }
 
@@ -78,8 +85,25 @@ void SceneNode::Draw(Shader &shader, const Mat4 &parentTransform,
   // FRUSTUM CULLING CHECK
   bool parentVisible = true;
   if (frustum) {
-    Vec3 worldCenter = GetWorldCenter();
-    float worldRadius = GetWorldRadius();
+    // Extract world center directly from transform (avoid redundant recursion)
+    Vec3 worldCenter(worldTransform.elements[12], worldTransform.elements[13],
+                     worldTransform.elements[14]);
+
+    // Extract world scale from transform matrix columns (avoid recursion!)
+    // Scale is the length of the basis vectors (first 3 columns)
+    Vec3 col0(worldTransform.elements[0], worldTransform.elements[1],
+              worldTransform.elements[2]); // Right vector
+    Vec3 col1(worldTransform.elements[4], worldTransform.elements[5],
+              worldTransform.elements[6]); // Up vector
+    Vec3 col2(worldTransform.elements[8], worldTransform.elements[9],
+              worldTransform.elements[10]); // Forward vector
+
+    float scaleX = col0.Length();
+    float scaleY = col1.Length();
+    float scaleZ = col2.Length();
+    float maxScale = std::max({scaleX, scaleY, scaleZ});
+
+    float worldRadius = boundingRadius * maxScale;
 
     if (!frustum->ContainsSphere(worldCenter, worldRadius)) {
       // Parent is outside frustum - skip drawing parent, but still test
