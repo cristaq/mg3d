@@ -29,6 +29,26 @@ FetchContent_Declare(
 FetchContent_MakeAvailable(stb)
 message(STATUS "STB DIR: ${stb_SOURCE_DIR}")
 
+# TinyXML2 for XML parsing
+FetchContent_Declare(
+    tinyxml2
+    GIT_REPOSITORY https://github.com/leethomason/tinyxml2.git
+    GIT_TAG 10.0.0
+)
+FetchContent_GetProperties(tinyxml2)
+if(NOT tinyxml2_POPULATED)
+    FetchContent_Populate(tinyxml2)
+    add_library(tinyxml2 STATIC 
+        ${tinyxml2_SOURCE_DIR}/tinyxml2.cpp 
+        ${tinyxml2_SOURCE_DIR}/tinyxml2.h
+    )
+    add_library(tinyxml2::tinyxml2 ALIAS tinyxml2)
+    target_include_directories(tinyxml2 PUBLIC ${tinyxml2_SOURCE_DIR})
+    if(MSVC)
+        target_compile_definitions(tinyxml2 PRIVATE _CRT_SECURE_NO_WARNINGS)
+    endif()
+endif()
+
 # Assimp for model loading
 FetchContent_Declare(
     assimp
@@ -40,16 +60,8 @@ set(ASSIMP_BUILD_TESTS OFF CACHE BOOL "" FORCE)
 set(ASSIMP_BUILD_ASSIMP_TOOLS OFF CACHE BOOL "" FORCE)
 set(ASSIMP_INSTALL OFF CACHE BOOL "" FORCE)
 set(ASSIMP_NO_EXPORT ON CACHE BOOL "" FORCE)
-set(ASSIMP_NO_EXPORT ON CACHE BOOL "" FORCE)
+set(ASSIMP_BUILD_TINYXML2 OFF CACHE BOOL "" FORCE)
 FetchContent_MakeAvailable(assimp)
-
-# TinyXML2 for XML parsing
-FetchContent_Declare(
-    tinyxml2
-    GIT_REPOSITORY https://github.com/leethomason/tinyxml2.git
-    GIT_TAG 9.0.0
-)
-FetchContent_MakeAvailable(tinyxml2)
 
 # Dear ImGui for UI
 FetchContent_Declare(
